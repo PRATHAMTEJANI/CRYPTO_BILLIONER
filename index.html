@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <title>CryptoVision Pro — Advanced Trading Dashboard</title>
+  <meta name="description" content="Professional crypto trading dashboard with real-time candlestick charts, AI analysis, support/resistance detection, and smart money concepts." />
+  <meta name="theme-color" content="#050b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CryptoVision" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="bg-particles"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="logo">
+        <div class="logo-icon">₿</div>
+        <span class="logo-text">CryptoVision <span class="logo-pro">PRO</span></span>
+      </div>
+      <!-- Desktop nav tabs -->
+      <nav class="nav-tabs">
+        <button class="nav-tab active" data-tab="dashboard">📊 Dashboard</button>
+        <button class="nav-tab" data-tab="scanner">🔍 Scanner</button>
+        <button class="nav-tab" data-tab="ai">🤖 AI Analysis</button>
+      </nav>
+    </div>
+    <div class="topbar-right">
+      <div class="market-status">
+        <div class="status-dot pulse-green"></div>
+        <span>Markets Live</span>
+      </div>
+      <div class="time-display" id="live-clock"></div>
+      <div class="fear-greed">
+        <span class="fg-label">F&amp;G</span>
+        <span class="fg-value" id="fg-value">--</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Bottom Navigation (shown on mobile) -->
+  <nav class="mobile-nav" id="mobile-nav">
+    <div class="mobile-nav-inner">
+      <button class="mobile-nav-btn active" data-tab="dashboard" id="mnb-dashboard">
+        <span class="mnb-icon">📊</span>
+        <span>Chart</span>
+      </button>
+      <button class="mobile-nav-btn" data-tab="scanner" id="mnb-scanner">
+        <span class="mnb-icon">🔍</span>
+        <span>Scanner</span>
+      </button>
+      <button class="mobile-nav-btn" data-tab="ai" id="mnb-ai">
+        <span class="mnb-icon">🤖</span>
+        <span>AI</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Layout (Dashboard) -->
+  <div class="main-layout" id="main-layout">
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar-left">
+      <div class="sidebar-header">
+        <span>Market Scanner</span>
+        <button class="icon-btn" id="refresh-scanner" title="Refresh">↻</button>
+      </div>
+      <div class="scanner-search">
+        <input type="text" id="scanner-search" placeholder="Search coin…" />
+      </div>
+      <div class="scanner-sort-row">
+        <span class="sort-btn active" data-sort="mcap">Rank</span>
+        <span class="sort-btn" data-sort="change">Change</span>
+        <span class="sort-btn" data-sort="price">Price</span>
+      </div>
+      <div class="scanner-list" id="scanner-list">
+        <div class="scanner-loading">Loading markets…</div>
+      </div>
+    </aside>
+
+    <!-- CENTER: Chart Area -->
+    <main class="chart-area">
+      <div class="chart-header">
+        <div class="chart-header-left">
+          <div class="coin-selector-wrap">
+            <div class="selected-coin" id="selected-coin-display">
+              <span class="coin-icon" id="coin-icon-display">₿</span>
+              <div class="coin-info">
+                <span class="coin-symbol" id="coin-symbol-display">BTCUSDT</span>
+                <span class="coin-name" id="coin-name-display">Bitcoin</span>
+              </div>
+              <span class="caret">▾</span>
+            </div>
+            <div class="coin-dropdown" id="coin-dropdown"></div>
+          </div>
+          <div class="price-display">
+            <span class="current-price" id="current-price">$0.00</span>
+            <span class="price-change" id="price-change">+0.00%</span>
+          </div>
+          <div class="price-stats">
+            <div class="stat-item"><span class="stat-label">24H High</span><span class="stat-value" id="stat-high">--</span></div>
+            <div class="stat-item"><span class="stat-label">24H Low</span><span class="stat-value"  id="stat-low">--</span></div>
+            <div class="stat-item"><span class="stat-label">Volume</span><span class="stat-value"   id="stat-vol">--</span></div>
+          </div>
+        </div>
+        <div class="chart-header-right">
+          <div class="timeframe-selector">
+            <button class="tf-btn" data-tf="1m">1m</button>
+            <button class="tf-btn" data-tf="5m">5m</button>
+            <button class="tf-btn" data-tf="15m">15m</button>
+            <button class="tf-btn active" data-tf="1h">1h</button>
+            <button class="tf-btn" data-tf="4h">4h</button>
+            <button class="tf-btn" data-tf="1d">1D</button>
+          </div>
+          <div class="indicator-toggles">
+            <button class="ind-btn active" data-ind="ma">MA</button>
+            <button class="ind-btn active" data-ind="sr">S/R</button>
+            <button class="ind-btn active" data-ind="fib">Fib</button>
+            <button class="ind-btn active" data-ind="smc">SMC</button>
+            <button class="ind-btn active" data-ind="patterns">PAT</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="signal-banner hidden" id="signal-banner">
+        <div class="signal-content" id="signal-content"></div>
+      </div>
+
+      <div class="chart-container" id="chart-container"></div>
+
+      <div class="indicator-chart-wrap">
+        <div class="ind-label">RSI(14) <span id="rsi-value" class="ind-val">--</span></div>
+        <div id="rsi-chart" class="indicator-chart"></div>
+      </div>
+      <div class="indicator-chart-wrap">
+        <div class="ind-label">MACD <span id="macd-value" class="ind-val">--</span></div>
+        <div id="macd-chart" class="indicator-chart"></div>
+      </div>
+
+      <div class="pattern-row">
+        <div class="pattern-row-label">Patterns:</div>
+        <div class="pattern-tags" id="pattern-tags"></div>
+      </div>
+    </main>
+
+    <!-- RIGHT SIDEBAR -->
+    <aside class="sidebar-right">
+      <div class="panel">
+        <div class="panel-header"><span class="panel-icon">⚡</span><span>Trading Signals</span></div>
+        <div class="signals-list" id="signals-list"><div class="empty-state">No signals yet…</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><span class="panel-icon">🧠</span><span>Smart Money</span></div>
+        <div class="smc-info">
+          <div class="smc-row">
+            <div class="smc-item"><div class="smc-item-label">Order Blocks</div><div class="smc-item-value" id="smc-ob-count">--</div></div>
+            <div class="smc-item"><div class="smc-item-label">FVG Zones</div><div class="smc-item-value" id="smc-fvg-count">--</div></div>
+          </div>
+          <div class="smc-row">
+            <div class="smc-item"><div class="smc-item-label">BOS</div><div class="smc-item-value" id="smc-bos-count">--</div></div>
+            <div class="smc-item"><div class="smc-item-label">CHOCH</div><div class="smc-item-value" id="smc-choch-count">--</div></div>
+          </div>
+          <div class="smc-detail">
+            <div class="smc-detail-item bullish"><div class="smc-detail-label">Bullish OB</div><div class="smc-detail-value" id="bullish-ob">--</div></div>
+            <div class="smc-detail-item bearish"><div class="smc-detail-label">Bearish OB</div><div class="smc-detail-value" id="bearish-ob">--</div></div>
+            <div class="smc-detail-item neutral"><div class="smc-detail-label">Liquidity</div><div class="smc-detail-value" id="liq-zones">--</div></div>
+            <div class="smc-detail-item warning"><div class="smc-detail-label">Stop Hunt</div><div class="smc-detail-value" id="stop-hunt">--</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><span class="panel-icon">📊</span><span>Key Levels</span></div>
+        <div class="levels-list" id="levels-list"><div class="empty-state">Calculating…</div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><span class="panel-icon">🌀</span><span>Fibonacci</span></div>
+        <div class="fib-list" id="fib-list"><div class="empty-state">Calculating…</div></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Scanner Tab -->
+  <div class="tab-content hidden" id="tab-content-scanner">
+    <div class="scanner-full">
+      <h2 class="scanner-full-title">🔍 Market Scanner — Top 20 Cryptos</h2>
+      <!-- Mobile cards -->
+      <div class="mobile-scanner-cards" id="mobile-scanner-cards"></div>
+      <!-- Desktop table -->
+      <div class="scanner-table-wrap">
+        <table class="scanner-table">
+          <thead><tr>
+            <th>#</th><th>Coin</th><th>Price</th><th>1h %</th><th>24h %</th><th>7d %</th>
+            <th>Market Cap</th><th>Volume</th><th>Signal</th>
+          </tr></thead>
+          <tbody id="scanner-table-body"><tr><td colspan="9" class="scanner-loading">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Analysis Tab -->
+  <div class="tab-content hidden" id="tab-content-ai">
+    <div class="ai-panel">
+      <div class="ai-header">
+        <div class="ai-icon-wrap">
+          <div class="ai-icon">🤖</div>
+          <div class="ai-pulse"></div>
+        </div>
+        <div>
+          <h2>AI Market Analyst</h2>
+          <p class="ai-subtitle">Powered by technical analysis engine</p>
+        </div>
+      </div>
+      <div class="ai-analysis-grid">
+        <div class="ai-card">
+          <div class="ai-card-title">📈 Current Trend</div>
+          <div class="ai-card-value" id="ai-trend">Analyzing…</div>
+          <div class="ai-card-detail" id="ai-trend-detail">--</div>
+        </div>
+        <div class="ai-card">
+          <div class="ai-card-title">🟢 Nearest Support</div>
+          <div class="ai-card-value support-color" id="ai-support">--</div>
+          <div class="ai-card-detail" id="ai-support-detail">--</div>
+        </div>
+        <div class="ai-card">
+          <div class="ai-card-title">🔴 Nearest Resistance</div>
+          <div class="ai-card-value resistance-color" id="ai-resistance">--</div>
+          <div class="ai-card-detail" id="ai-resistance-detail">--</div>
+        </div>
+        <div class="ai-card">
+          <div class="ai-card-title">💥 Breakout Zone</div>
+          <div class="ai-card-value" id="ai-breakout">--</div>
+          <div class="ai-card-detail" id="ai-breakout-detail">--</div>
+        </div>
+        <div class="ai-card">
+          <div class="ai-card-title">🎯 RSI Insight</div>
+          <div class="ai-card-value" id="ai-rsi-insight">--</div>
+          <div class="ai-card-detail" id="ai-rsi-detail">--</div>
+        </div>
+        <div class="ai-card">
+          <div class="ai-card-title">📊 MACD Signal</div>
+          <div class="ai-card-value" id="ai-macd-insight">--</div>
+          <div class="ai-card-detail" id="ai-macd-detail">--</div>
+        </div>
+        <div class="ai-card wide">
+          <div class="ai-card-title">📋 Full AI Report</div>
+          <div class="ai-full-analysis">
+            <div class="typewriter-text" id="ai-typewriter">Click "Refresh AI Analysis" to generate a full market report…</div>
+          </div>
+        </div>
+      </div>
+      <button class="ai-refresh-btn" id="ai-refresh-btn">🔄 Refresh AI Analysis</button>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="app.js"></script>
+  <script src="chart.js"></script>
+  <script src="analysis.js"></script>
+  <script src="patterns.js"></script>
+  <script src="scanner.js"></script>
+</body>
+</html>
